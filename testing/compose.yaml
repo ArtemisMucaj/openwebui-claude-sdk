@@ -1,0 +1,13 @@
+services:
+  open-webui:
+    build: .
+    ports:
+      - "3000:8080"
+    # CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`). Never put ANTHROPIC_API_KEY here.
+    env_file: .env
+    volumes:
+      - open-webui:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  open-webui:

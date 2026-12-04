@@ -1,0 +1,14 @@
+[project]
+name = "openwebui-claude-sdk"
+version = "0.1.0"
+description = "Open WebUI Pipe that uses a Claude subscription through the official claude CLI"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
