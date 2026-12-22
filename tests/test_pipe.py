@@ -116,6 +116,16 @@ def test_transcript_continue_and_images():
     assert turns[-1] == {"role": "user", "content": [{"type": "text", "text": "Continue."}]}
 
 
+def test_transcript_keeps_commands_as_text():
+    _, turns = build_transcript([
+        {"role": "user", "content": "/context"},
+        {"role": "assistant", "content": "/ok"},
+        {"role": "user", "content": [{"type": "text", "text": "hi"}, {"type": "text", "text": "/cost"}]},
+    ])
+    texts = [[b["text"] for b in t["content"]] for t in turns]
+    assert texts == [["\n/context"], ["/ok"], ["hi", "\n/cost"]]
+
+
 # ---------------------------------------------------------------------------
 # CLI runs
 # ---------------------------------------------------------------------------
@@ -141,6 +151,7 @@ async def test_single_turn_flags_and_env(env):
     e = call["env"]
     assert "ANTHROPIC_API_KEY" not in e  # refused even when listed in env_passthrough
     assert e["DISABLE_AUTOUPDATER"] == "1" and e["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] == "1"
+    assert e["CLAUDE_CODE_DISABLE_ATTACHMENTS"] == "1"  # `@path` in a message stays text
     assert e["ENABLE_TOOL_SEARCH"] == "false" and e["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "32000"
     # the per-turn temp dir (system prompt) is gone
     assert os.listdir(env.tmp / "state" / "run") == []
