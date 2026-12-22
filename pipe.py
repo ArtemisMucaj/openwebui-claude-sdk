@@ -1,7 +1,7 @@
 """
 title: Claude (subscription)
 author: Artemis Mucaj
-version: 0.2.0
+version: 0.2.1
 license: MIT
 description: Use your Claude plan from Open WebUI. Each turn runs the official `claude` CLI as a bare model (its own tools, settings and MCP servers off); the CLI signs its own requests, this function never reads the token. Supports Open WebUI's native tool calling and keeps Claude's signed thinking across turns.
 requirements:
@@ -51,6 +51,7 @@ ENV_FLAGS = {
     "DISABLE_COMPACT": "1",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
     "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+    "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",  # else `@path` in a message reads that file
     "ENABLE_TOOL_SEARCH": "false",  # every tool is listed up front
 }
 
@@ -241,7 +242,12 @@ def build_transcript(messages: list[dict]) -> tuple[str, list[dict]]:
         elif role == "tool":
             add("user", [tool_result_block(m)])
         elif role == "user":
-            add("user", content_blocks(m.get("content")))
+            blocks = content_blocks(m.get("content"))
+            for b in blocks:
+                # The CLI would run it as a command, but not after a line break.
+                if b["type"] == "text" and b["text"].startswith("/"):
+                    b["text"] = "\n" + b["text"]
+            add("user", blocks)
     # Tool results first in their user message, as the API requires.
     for t in turns:
         if t["role"] == "user":
